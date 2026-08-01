@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06162d">
+<meta name="application-name" content="Rural Hoops">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rural Hoops">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306162d'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23e4b52f' stroke-width='4'/%3E%3Cpath d='M11 32h42M32 11c9 10 9 32 0 42M32 11c-9 10-9 32 0 42' fill='none' stroke='%23e4b52f' stroke-width='3'/%3E%3C/svg%3E">
+<title>Rural Hoops · Performance Pro 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --green:#1f8a4c; --green2:#39bf73; --green3:#0b4025;
+  --gold:#e4b52f; --gold2:#ffd45a; --gold3:#9b7111;
+  --orange:#f08b2d; --orange2:#ffad58; --orange3:#c76010;
+  --bg:#020914; --bg2:#07172b; --bg3:#0d223d; --bg4:#142c49;
+  --card-bg: linear-gradient(145deg,#0d2746,#07172c);
+  --text:#f7f4ec; --text2:#b7c4d4; --text3:#71839a;
+  --border: rgba(255,255,255,0.12);
+  --state-present:#4bd58a; --state-late:#ffd052; --state-absent:#ff6b70;
+  --state-injury:#c084fc; --state-justified:#38bdf8;
+  --radius:18px; --radius-sm:12px;
+}
+
+[data-theme="light"] {
+  --bg:#f1f5f9; --bg2:#ffffff; --bg3:#e2e8f0; --bg4:#cbd5e1;
+  --card-bg: #ffffff;
+  --text:#0f172a; --text2:#334155; --text3:#64748b;
+  --border: rgba(0,0,0,0.15);
+  --state-present:#15803d; --state-late:#b45309; --state-absent:#b91c1c;
+  --state-injury:#7e22ce; --state-justified:#0369a1;
+}
+
+html{background:var(--bg); transition: background .2s;}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100dvh; padding:16px;}
+
+#app, #athlete-screen, #login-screen {
+  width:min(100%, 580px); max-width:580px; margin:0 auto;
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:28px; box-shadow:0 20px 60px rgba(0,0,0,0.4);
+  overflow:hidden; position:relative; display:flex; flex-direction:column;
+  height: min(940px, calc(100dvh - 32px));
+}
+
+.app-header{background:var(--bg3); padding:14px 18px; border-bottom:1px solid var(--border); flex-shrink:0; z-index:10;}
+.header-row{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.header-logo{display:flex; align-items:center; gap:10px;}
+.logo-mark{width:46px; height:56px; background:transparent!important; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+.logo-mark svg{width:100%; height:100%; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));}
+.header-title{font-size:15px; font-weight:900; letter-spacing:.01em; text-transform:uppercase;}
+.header-sub{font-size:10px; color:var(--gold); letter-spacing:.08em; text-transform:uppercase; margin-top:2px;}
+.header-actions{display:flex; align-items:center; gap:6px;}
+
+.btn-icon {
+  width:36px; height:36px; border-radius:50%; border:1px solid var(--border);
+  background:var(--bg2); color:var(--text); display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:14px; transition:all .15s;
+}
+.btn-icon:hover {background:var(--bg4);}
+
+.nav-tabs{
+  display:flex; gap:4px; padding:6px; background:var(--bg3);
+  border-top:1px solid var(--border); flex-shrink:0; justify-content:space-around;
+}
+.nav-tab{
+  flex:1; padding:8px 4px; min-height:50px; border-radius:14px; border:none;
+  background:transparent; color:var(--text3); font-size:9px; font-weight:800;
+  cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  text-transform:uppercase; transition:all .15s;
+}
+.nav-tab.active{color:var(--bg2); background:linear-gradient(135deg,var(--gold2),var(--gold)); font-weight:900;}
+.nav-tab i{font-style:normal; font-size:16px; line-height:1;}
+
+.screen{display:none; flex:1; overflow-y:auto; padding:16px; flex-direction:column; gap:14px;}
+.screen.active{display:flex;}
+
+.sec-label{font-size:10px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); margin-bottom:4px;}
+.dash-hero{padding:20px; border-radius:22px; background:var(--card-bg); border:1px solid var(--border); position:relative;}
+.dash-hero h1{font-size:28px; font-weight:900; line-height:1; margin:8px 0 6px; text-transform:uppercase;}
+.dash-hero p{font-size:11px; color:var(--text2); line-height:1.4;}
+
+.stat-row{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+.stat-card{background:var(--card-bg); border:1px solid var(--border); border-radius:14px; padding:10px 12px;}
+.stat-val{font-size:22px; font-weight:900; line-height:1;}
+.stat-lbl{font-size:9px; color:var(--text3); text-transform:uppercase; margin-top:4px;}
+
+.session-selector, .panel-card {background:var(--card-bg); border:1px solid var(--border); border-radius:18px; padding:14px;}
+.sessions-list{display:flex; gap:6px; overflow-x:auto; padding-bottom:4px;}
+.session-chip{
+  padding:6px 10px 6px 12px; border-radius:99px; font-size:11px; font-weight:700; cursor:pointer; 
+  border:1px solid var(--border); background:var(--bg3); color:var(--text2); white-space:nowrap;
+  display:inline-flex; align-items:center; gap:6px;
+}
+.session-chip.active{background:var(--gold); color:#000; border-color:var(--gold);}
+.session-chip .del-btn{
+  font-size:11px; padding:0 3px; border-radius:50%; opacity:0.6; cursor:pointer;
+}
+.session-chip .del-btn:hover{opacity:1; color:var(--state-absent);}
+
+.attend-list{display:flex; flex-direction:column; gap:8px;}
+.attend-row{background:var(--card-bg); border:1px solid var(--border); border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; gap:8px;}
+.attend-name{font-size:13px; font-weight:800; color:var(--text);}
+.attend-sub{font-size:10px; color:var(--text3);}
+
+.seg-5{display:flex; gap:4px; width:100%;}
+.seg-btn{
+  flex:1; min-height:40px; border-radius:8px; border:1px solid var(--border);
+  background:var(--bg3); color:var(--text2); font-size:10px; font-weight:800; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2px;
+}
+.seg-btn.active.P{background:var(--state-present); color:#000; border-color:var(--state-present);}
+.seg-btn.active.A{background:var(--state-late); color:#000; border-color:var(--state-late);}
+.seg-btn.active.F{background:var(--state-absent); color:#fff; border-color:var(--state-absent);}
+.seg-btn.active.DM{background:var(--state-injury); color:#fff; border-color:var(--state-injury);}
+.seg-btn.active.J{background:var(--state-justified); color:#fff; border-color:var(--state-justified);}
+
+.athlete-card{background:var(--card-bg); border:1px solid var(--border); border-radius:16px; padding:12px; display:flex; align-items:center; gap:12px;}
+.avatar{width:38px; height:38px; border-radius:50%; background:var(--gold); color:#000; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:12px;}
+
+.team-box{background:var(--card-bg); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:10px;}
+.team-title{font-size:14px; font-weight:900; color:var(--gold); margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;}
+.team-player{display:flex; justify-content:space-between; align-items:center; font-size:12px; padding:6px 0; border-bottom:1px solid var(--border);}
+.team-player:last-child{border-bottom:none;}
+
+.court-container{position:relative; width:100%; aspect-ratio:500/460; background:#081a2d; border-radius:16px; overflow:hidden;}
+.court-svg{width:100%; height:100%; display:block;}
+.court-zone-path{cursor:pointer; stroke:var(--bg2); stroke-width:3; transition:all .2s;}
+.court-zone-path:hover{filter:brightness(1.25);}
+
+.modal-overlay{position:fixed; inset:0; background:rgba(0,0,0,0.75); display:none; align-items:center; justify-content:center; z-index:100; padding:16px; backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg2); border-radius:20px; padding:20px; width:100%; max-width:440px; border:1px solid var(--border); box-shadow:0 20px 50px rgba(0,0,0,0.5); max-height:90vh; overflow-y:auto;}
+.modal h3{font-size:16px; font-weight:900; margin-bottom:12px;}
+
+.form-input, .form-select{width:100%; padding:10px 12px; background:var(--bg3); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:13px; outline:none; margin-bottom:10px;}
+.btn-primary{width:100%; padding:12px; border-radius:12px; background:linear-gradient(135deg,var(--gold2),var(--gold)); color:#000; font-weight:900; border:none; cursor:pointer; font-size:13px;}
+.btn-secondary{width:100%; padding:10px; border-radius:12px; background:transparent; color:var(--text2); font-weight:700; border:1px solid var(--border); cursor:pointer; margin-top:6px;}
+
+.toast{position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:var(--text); color:var(--bg); font-size:12px; font-weight:900; padding:8px 18px; border-radius:99px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:200;}
+.toast.show{opacity:1;}
+
+#login-screen{padding:24px; justify-content:center;}
+.login-card{background:var(--card-bg); border-radius:22px; padding:24px; border:1px solid var(--border);}
+
+.cloud-badge{display:inline-flex; align-items:center; gap:4px; font-size:9px; font-weight:800; padding:3px 8px; border-radius:99px; background:rgba(75,213,138,0.15); color:var(--state-present); border:1px solid var(--state-present); margin-bottom:10px;}
+
+@media print {
+  body { background:#fff; color:#000; padding:0; }
+  #app, #athlete-screen { width:100%; max-width:none; height:auto; border:none; box-shadow:none; }
+  .nav-tabs, .header-actions, .btn-icon, .btn-primary, .btn-secondary, #login-screen { display:none !important; }
+  .screen { display:block !important; padding:0; }
+  .stat-card, .panel-card, .athlete-card { border:1px solid #ccc; background:#fff; color:#000; }
+}
+
+@media(max-width:480px){
+  body{padding:0;}
+  #app, #athlete-screen, #login-screen{border-radius:0; height:100dvh; border:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- SVG OFICIAL UFRPE BASKETBALL -->
+<svg style="display:none;">
+  <symbol id="icon-ufrpe-logo" viewBox="0 0 300 370">
+    <path id="arch-ufrpe" d="M 30,80 A 150,120 0 0,1 270,80" fill="none"/>
+    <text font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="42" fill="#081a3d" letter-spacing="4">
+      <textPath href="#arch-ufrpe" startOffset="50%" text-anchor="middle">UFRPE</textPath>
+    </text>
+    <rect x="92" y="130" width="20" height="150" rx="3" fill="#f5a623"/>
+    <path d="M 102,90 C 85,110 92,130 102,130 C 112,130 119,110 102,90 Z" fill="#d02128"/>
+    <rect x="140" y="100" width="20" height="180" rx="3" fill="#f5a623"/>
+    <path d="M 150,60 C 133,80 140,100 150,100 C 160,100 167,80 150,60 Z" fill="#d02128"/>
+    <rect x="188" y="130" width="20" height="150" rx="3" fill="#f5a623"/>
+    <path d="M 198,90 C 181,110 188,130 198,130 C 208,130 215,110 198,90 Z" fill="#d02128"/>
+    <path d="M 150,122 C 215,132 255,150 255,150 L 238,275 C 205,315 150,338 150,338 C 150,338 95,315 62,275 L 45,150 C 45,150 85,132 150,122 Z" fill="#0b1b3d" stroke="#0b1b3d" stroke-width="3"/>
+    <path d="M 150,130 C 208,140 245,156 245,156 L 230,270 C 200,306 150,328 150,328 C 150,328 100,306 70,270 L 55,156 C 55,156 92,140 150,130 Z" fill="none" stroke="#ffffff" stroke-width="3.5"/>
+    <path d="M 60,285 Q 150,260 240,285 M 72,298 Q 150,275 228,298" fill="none" stroke="#ffffff" stroke-width="2.5" opacity="0.8"/>
+    <circle cx="160" cy="148" r="7" fill="#ffffff"/>
+    <path d="M 158,158 C 155,162 150,170 148,180 C 145,192 142,205 142,216 M 158,158 C 163,168 170,182 176,198 M 148,180 C 158,188 166,198 180,206 M 142,216 C 146,226 150,236 146,246 L 154,242 L 151,225 M 142,216 C 134,222 126,230 124,242 L 132,245 L 138,225" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M 154,166 Q 150,190 145,216 L 128,240 L 135,244 L 148,222 L 158,240 L 166,236 L 152,215 L 160,190 Z" fill="#ffffff"/>
+    <circle cx="154" cy="162" r="5.5" fill="#ffffff"/>
+    <path d="M 30,295 L 75,285 L 225,285 L 270,295 L 285,315 L 265,315 L 225,305 L 75,305 L 35,315 Z" fill="#081a3d"/>
+    <path d="M 55,286 L 245,286 L 238,312 L 62,312 Z" fill="#0b1b3d" stroke="#ffffff" stroke-width="2"/>
+    <path d="M 30,295 L 58,295 L 58,312 L 40,320 Z M 270,295 L 242,295 L 242,312 L 260,320 Z" fill="#050e21"/>
+    <text x="150" y="305" font-family="Arial Black, sans-serif" font-weight="900" font-size="17" fill="#f5aa1e" text-anchor="middle" letter-spacing="2">BASKETBALL</text>
+  </symbol>
+</svg>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="header-logo" style="margin-bottom:12px;">
+      <div class="logo-mark"><svg><use href="#icon-ufrpe-logo"/></svg></div>
+      <div>
+        <div class="header-title">Basquetebol da Rural</div>
+        <div class="header-sub">UFRPE · Masc. Adulto 2026</div>
+      </div>
+    </div>
+    <div id="cloud-status-indicator" class="cloud-badge">☁️ Conectado ao Firebase Cloud</div>
+    <div style="display:flex; gap:6px; margin-bottom:14px;">
+      <button id="ltab-admin" class="session-chip active" style="flex:1; text-align:center;" onclick="setLoginTab('admin')">Comissão Técnica</button>
+      <button id="ltab-athlete" class="session-chip" style="flex:1; text-align:center;" onclick="setLoginTab('athlete')">Atleta</button>
+    </div>
+    <div id="lform-admin">
+      <select id="login-admin-name" class="form-select">
+        <option>Professor Ricardo</option>
+        <option>Roberta Laryssa Cavalcanti Freitas</option>
+        <option>Rinaldo Elias Maranhão</option>
+      </select>
+      <input id="login-admin-pass" type="password" class="form-input" placeholder="Senha da comissão" onkeydown="if(event.key==='Enter')doAdminLogin()">
+      <button class="btn-primary" onclick="doAdminLogin()">Entrar na Comissão</button>
+    </div>
+    <div id="lform-athlete" style="display:none;">
+      <select id="login-athlete-id" class="form-select"></select>
+      <input id="login-athlete-pass" type="password" class="form-input" placeholder="Sua Senha de Acesso" onkeydown="if(event.key==='Enter')doAthleteLogin()">
+      <button class="btn-primary" onclick="doAthleteLogin()">Acessar Meu Desempenho</button>
+      <p style="font-size:10px; color:var(--text3); margin-top:8px; text-align:center;">💡 Senha inicial padrão: <b>rural123</b></p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none;">
+  <div class="app-header">
+    <div class="header-row">
+      <div class="header-logo">
+        <div class="logo-mark"><svg><use href="#icon-ufrpe-logo"/></svg></div>
+        <div>
+          <div class="header-title">Rural Hoops Pro</div>
+          <div class="header-sub">Gestão de Performance</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-icon" onclick="toggleTheme()" title="Modo Sol / Alto Contraste">☀️</button>
+        <button class="btn-icon" onclick="openBackupModal()" title="Backup de Dados">💾</button>
+        <button class="btn-icon" onclick="logout()" title="Sair">🚪</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen active" id="screen-inicio">
+    <section class="dash-hero">
+      <div class="sec-label">Temporada 2026</div>
+      <h1>Central de Treinos</h1>
+      <p>Acompanhamento integrado de frequência, carga física (PSE) e rendimento espacial.</p>
+    </section>
+    <div class="stat-row" id="dash-kpis"></div>
+    <div class="panel-card" id="dash-session-summary"></div>
+  </div>
+
+  <div class="screen" id="screen-chamada">
+    <div class="stat-row" id="chamada-stats"></div>
+    <div class="session-selector">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="sec-label">Treino Selecionado</span>
+        <button class="session-chip active" onclick="openAddSession()">+ Novo Treino</button>
+      </div>
+      <div class="sessions-list" id="sessions-list"></div>
+    </div>
+
+    <div class="panel-card" id="session-meta-panel" style="display:none;">
+      <div class="sec-label">Carga do Treino (PSE) & Anotações</div>
+      <div style="display:flex; gap:10px; align-items:center; margin-top:6px;">
+        <label style="font-size:11px; font-weight:800; min-width:80px;">PSE (1-10):</label>
+        <input type="number" id="session-pse-input" min="1" max="10" class="form-input" style="margin:0; width:70px;" onchange="saveSessionMeta()">
+        <input type="text" id="session-notes-input" placeholder="Foco tático / Observações" class="form-input" style="margin:0; flex:1;" onchange="saveSessionMeta()">
+      </div>
+    </div>
+
+    <div class="attend-list" id="attend-list"></div>
+  </div>
+
+  <div class="screen" id="screen-atletas">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+      <span class="sec-label">Gestão do Elenco</span>
+      <div style="display:flex; gap:6px;">
+        <button class="session-chip" onclick="openManagePasswordsModal()">🔑 Senhas</button>
+        <button class="session-chip active" onclick="openAddAthleteModal()">+ Novo Atleta</button>
+      </div>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <input type="text" id="athlete-search" class="form-input" placeholder="Buscar atleta..." oninput="renderAthletes()" style="margin:0; flex:1;">
+      <select id="athlete-sort" class="form-select" onchange="renderAthletes()" style="margin:0; width:130px;">
+        <option value="name">Nome (A-Z)</option>
+        <option value="freq-desc">Maior Freq.</option>
+        <option value="freq-asc">Menor Freq.</option>
+        <option value="shot-desc">Maior % Arremesso</option>
+      </select>
+    </div>
+    <div class="attend-list" id="athlete-cards"></div>
+  </div>
+
+  <div class="screen" id="screen-rachao">
+    <div class="panel-card">
+      <div class="sec-label">Gerador de Rachão Nivelado</div>
+      <p style="font-size:11px; color:var(--text2); margin:6px 0 12px;">Mede o <b>Rating de Desempenho (70% Arremesso + 30% Frequência)</b> dos atletas presentes para sortear equipes com a mesma força média.</p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-primary" style="flex:1;" onclick="generateTeams(2)">Dividir em 2 Times</button>
+        <button class="btn-primary" style="flex:1; background:linear-gradient(135deg,var(--orange2),var(--orange));" onclick="generateTeams(3)">Dividir em 3 Times</button>
+      </div>
+    </div>
+    <div id="teams-output"></div>
+  </div>
+
+  <div class="screen" id="screen-relatorio">
+    <div class="stat-row" id="relatorio-stats"></div>
+    
+    <div class="panel-card">
+      <div class="sec-label">Seleção de Arremessos do Atleta</div>
+      <select id="report-athlete-select" class="form-select" onchange="renderReportForAthlete(this.value)"></select>
+      
+      <div style="display:flex; gap:6px; margin:8px 0;">
+        <button class="session-chip active" id="stype-all" onclick="setShotTypeFilter('all')">Todos</button>
+        <button class="session-chip" id="stype-two" onclick="setShotTypeFilter('two')">2 Pontos</button>
+        <button class="session-chip" id="stype-three" onclick="setShotTypeFilter('three')">3 Pontos</button>
+        <button class="session-chip" id="stype-ft" onclick="setShotTypeFilter('ft')">Lances Livres</button>
+      </div>
+
+      <div class="court-container">
+        <svg class="court-svg" viewBox="0 0 500 460">
+          <rect x="20" y="18" width="460" height="424" rx="6" fill="#0b2943"/>
+          <path id="zone-FE" class="court-zone-path" d="M20 18 H250 V75 L20 205 Z" fill="#1a3b57" onclick="openZoneCounter('FE')"/>
+          <path id="zone-FD" class="court-zone-path" d="M250 18 H480 V205 L250 75 Z" fill="#1a3b57" onclick="openZoneCounter('FD')"/>
+          <path id="zone-LE" class="court-zone-path" d="M20 205 L250 75 L175 442 H20 Z" fill="#1a3b57" onclick="openZoneCounter('LE')"/>
+          <path id="zone-LD" class="court-zone-path" d="M250 75 L480 205 V442 H325 Z" fill="#1a3b57" onclick="openZoneCounter('LD')"/>
+          <path id="zone-C" class="court-zone-path" d="M250 75 L325 442 H175 Z" fill="#1a3b57" onclick="openZoneCounter('C')"/>
+          <path id="zone-LL" class="court-zone-path" d="M190 120 H310 V180 H190 Z" fill="#2d4a68" onclick="openZoneCounter('LL')"/>
+          
+          <g pointer-events="none" stroke="#fff" stroke-width="2" fill="none" opacity="0.6">
+            <rect x="20" y="18" width="460" height="424"/>
+            <path d="M70 18V115Q250 390 430 115V18"/>
+            <rect x="190" y="18" width="120" height="170"/>
+            <circle cx="250" cy="188" r="55"/>
+            <circle cx="250" cy="70" r="10"/>
+          </g>
+
+          <g id="court-zone-labels"></g>
+        </svg>
+      </div>
+      <p style="font-size:10px; color:var(--text3); margin-top:6px; text-align:center;">💡 Clique em qualquer região da quadra para lançar acertos/erros rapidamente.</p>
+    </div>
+
+    <button class="btn-primary" style="background:linear-gradient(135deg,var(--state-present),var(--green)); font-size:13px;" onclick="publishAllStats()">📢 Publicar Resultados nos Perfis dos Atletas</button>
+
+    <div style="display:flex; gap:8px;">
+      <button class="btn-secondary" onclick="exportCSV()" style="flex:1;">📄 Exportar CSV</button>
+      <button class="btn-secondary" onclick="window.print()" style="flex:1;">🖨️ Imprimir PDF</button>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="goTab('inicio')" id="tab-inicio"><i>⌂</i>Início</button>
+    <button class="nav-tab" onclick="goTab('chamada')" id="tab-chamada"><i>✓</i>Chamada</button>
+    <button class="nav-tab" onclick="goTab('atletas')" id="tab-atletas"><i>♟</i>Elenco</button>
+    <button class="nav-tab" onclick="goTab('rachao')" id="tab-rachao"><i>⚔️</i>Rachão</button>
+    <button class="nav-tab" onclick="goTab('relatorio')" id="tab-relatorio"><i>▥</i>Relatório</button>
+  </div>
+</div>
+
+<!-- TELA DO ATLETA COM MAPA DE QUADRA PRÓPRIO -->
+<div id="athlete-screen" style="display:none;">
+  <div class="app-header">
+    <div class="header-row">
+      <div class="header-logo">
+        <div class="logo-mark"><svg><use href="#icon-ufrpe-logo"/></svg></div>
+        <div class="header-title" id="athlete-self-name">Atleta</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-icon" onclick="openChangePasswordModal()" title="Alterar Senha">🔒</button>
+        <button class="btn-icon" onclick="logout()" title="Sair">🚪</button>
+      </div>
+    </div>
+  </div>
+  <div class="screen active">
+    <div class="dash-hero">
+      <div class="sec-label" id="athlete-self-sub"></div>
+      <h1>Meu Desempenho</h1>
+    </div>
+    <div class="stat-row" id="athlete-self-stats"></div>
+
+    <!-- MAPA DE QUADRA INDIVIDUAL DO ATLETA -->
+    <div class="panel-card">
+      <div class="sec-label">Meu Mapa de Aproveitamento em Quadra</div>
+      <div class="court-container">
+        <svg class="court-svg" viewBox="0 0 500 460">
+          <rect x="20" y="18" width="460" height="424" rx="6" fill="#0b2943"/>
+          <path id="ath-zone-FE" class="court-zone-path" d="M20 18 H250 V75 L20 205 Z" fill="#1a3b57"/>
+          <path id="ath-zone-FD" class="court-zone-path" d="M250 18 H480 V205 L250 75 Z" fill="#1a3b57"/>
+          <path id="ath-zone-LE" class="court-zone-path" d="M20 205 L250 75 L175 442 H20 Z" fill="#1a3b57"/>
+          <path id="ath-zone-LD" class="court-zone-path" d="M250 75 L480 205 V442 H325 Z" fill="#1a3b57"/>
+          <path id="ath-zone-C" class="court-zone-path" d="M250 75 L325 442 H175 Z" fill="#1a3b57"/>
+          <path id="ath-zone-LL" class="court-zone-path" d="M190 120 H310 V180 H190 Z" fill="#2d4a68"/>
+
+          <g pointer-events="none" stroke="#fff" stroke-width="2" fill="none" opacity="0.6">
+            <rect x="20" y="18" width="460" height="424"/>
+            <path d="M70 18V115Q250 390 430 115V18"/>
+            <rect x="190" y="18" width="120" height="170"/>
+            <circle cx="250" cy="188" r="55"/>
+            <circle cx="250" cy="70" r="10"/>
+          </g>
+
+          <g id="ath-court-zone-labels"></g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="panel-card" id="athlete-self-history"></div>
+  </div>
+</div>
+
+<!-- MODAIS -->
+<div class="modal-overlay" id="modal-session">
+  <div class="modal">
+    <h3>Novo Treino</h3>
+    <input type="text" id="session-input" class="form-input" placeholder="Ex: 01/08 – Sáb às 19:30">
+    <button class="btn-primary" onclick="confirmAddSession()">Criar Treino</button>
+    <button class="btn-secondary" onclick="closeModal('modal-session')">Cancelar</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-athlete">
+  <div class="modal">
+    <h3>Cadastrar Novo Integrante</h3>
+    <input type="text" id="new-ath-name" class="form-input" placeholder="Nome Completo">
+    <input type="text" id="new-ath-curso" class="form-input" placeholder="Curso ou Função (ex: Ed. Física)">
+    <select id="new-ath-group" class="form-select">
+      <option value="Principal">Elenco Principal</option>
+      <option value="Base">Equipe Base</option>
+    </select>
+    <input type="text" id="new-ath-pass" class="form-input" placeholder="Senha Inicial (padrão: rural123)" value="rural123">
+    <button class="btn-primary" onclick="confirmAddAthlete()">Salvar Atleta</button>
+    <button class="btn-secondary" onclick="closeModal('modal-add-athlete')">Cancelar</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-manage-passwords">
+  <div class="modal">
+    <h3>🔑 Gestão de Senhas dos Atletas</h3>
+    <p style="font-size:11px; color:var(--text2); margin-bottom:10px;">Defina ou redefina as senhas de acesso individual dos integrantes do elenco.</p>
+    <div id="passwords-manage-list" style="display:flex; flex-direction:column; gap:8px; max-height:280px; overflow-y:auto; margin-bottom:12px;"></div>
+    <button class="btn-primary" onclick="closeModal('modal-manage-passwords')">Concluído</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-change-pass">
+  <div class="modal">
+    <h3 id="change-pass-title">🔒 Alterar Sua Senha</h3>
+    <p id="change-pass-desc" style="font-size:11px; color:var(--text2); margin-bottom:12px;">Crie uma nova senha pessoal para seus próximos acessos.</p>
+    <input type="password" id="new-personal-pass" class="form-input" placeholder="Nova Senha">
+    <input type="password" id="confirm-personal-pass" class="form-input" placeholder="Confirme a Nova Senha">
+    <button class="btn-primary" onclick="confirmChangePassword()">Salvar Nova Senha</button>
+    <button class="btn-secondary" id="cancel-pass-btn" onclick="closeModal('modal-change-pass')">Cancelar</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-zone-counter">
+  <div class="modal">
+    <h3 id="zone-modal-title">Lançar Arremessos</h3>
+    <div id="zone-counter-controls" style="display:flex; flex-direction:column; gap:10px;"></div>
+    <button class="btn-primary" style="margin-top:12px;" onclick="closeModal('modal-zone-counter')">Concluído</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-backup">
+  <div class="modal">
+    <h3>Backup & Restauração</h3>
+    <p style="font-size:11px; color:var(--text2); margin-bottom:12px;">Baixe uma cópia completa dos dados em JSON ou restaure um arquivo salvo.</p>
+    <button class="btn-primary" onclick="downloadJSONBackup()">⬇️ Baixar Backup (.json)</button>
+    <label class="btn-secondary" style="display:block; text-align:center; margin-top:8px; cursor:pointer;">
+      📂 Restaurar de Arquivo
+      <input type="file" id="backup-file-input" accept=".json" style="display:none;" onchange="restoreJSONBackup(event)">
+    </label>
+    <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;">
+    <button class="btn-secondary" style="color:var(--state-absent); border-color:var(--state-absent);" onclick="resetAllData()">🗑️ Excluir Todos os Dados</button>
+    <button class="btn-secondary" onclick="closeModal('modal-backup')">Fechar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- SDK DO GOOGLE FIREBASE (MODULAR V10) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDR7-3vr5i7XLZUh8bWuhwK6ZF1hJ9APAw",
+    authDomain: "rural-hoops.firebaseapp.com",
+    projectId: "rural-hoops",
+    storageBucket: "rural-hoops.firebasestorage.app",
+    messagingSenderId: "146310394130",
+    appId: "1:146310394130:web:cfbd6632b9144fc06703cb",
+    measurementId: "G-S3BMSD89WC"
+  };
+
+  let db = null;
+  let isCloudActive = false;
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    isCloudActive = true;
+
+    onSnapshot(doc(db, "app_data", "rural_pro_state"), (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        window.state = Object.assign({
+          athletes: [],
+          sessions: [],
+          attendance: {},
+          shooting: {},
+          sessionMeta: {},
+          publishedStats: {},
+          passwords: {}
+        }, data);
+
+        window.saveStateLocalOnly();
+        if (window.renderDashboard) window.renderDashboard();
+        if (window.renderChamada) window.renderChamada();
+        if (window.populateAthleteLoginDropdown) window.populateAthleteLoginDropdown();
+        if (window.currentAthleteId && window.renderAthleteSelf) window.renderAthleteSelf();
+      }
+    });
+  } catch(err) {
+    console.log("Firebase iniciando em modo offline.");
+  }
+
+  window.cloudSyncPush = async function() {
+    if (isCloudActive && db) {
+      try {
+        await setDoc(doc(db, "app_data", "rural_pro_state"), window.state);
+      } catch(e) { console.error("Erro no Sync Nuvem:", e); }
+    }
+  };
+</script>
+
+<script>
+const DEFAULT_ATHLETES = [
+  {id:1, name:"Davi dos Santos Silva", curso:"Lic. Educação Física", group:"Principal"},
+  {id:2, name:"Heron Carlos da Silva Santos", curso:"Informática Aplicada", group:"Principal"},
+  {id:3, name:"João Guilherme Montenegro Marinho", curso:"Ciência da Computação", group:"Principal"},
+  {id:4, name:"João Vítor de Souza Santos", curso:"Bach. Ciência da Comp.", group:"Principal"},
+  {id:5, name:"José Artur Rafael Bloise F. Rodrigues", curso:"Gastronomia", group:"Principal"},
+  {id:6, name:"Josephy Garibalde Aquino Farias", curso:"Lic. Física", group:"Principal"},
+  {id:7, name:"Juliano Pontes de Sena Sousa", curso:"Bach. Agronomia", group:"Principal"},
+  {id:8, name:"Luiz Fernando Lima de Andrade Alves", curso:"Lic. Educação Física", group:"Principal"},
+  {id:9, name:"Luiz Gabriel Santana Batista", curso:"Lic. História", group:"Principal"},
+  {id:10, name:"Marcos José Melo Aguiar", curso:"Bach. Ciência da Comp.", group:"Principal"},
+  {id:11, name:"Maryo Phelyp Cândido e Silva", curso:"Lic. Ciências Biológicas", group:"Principal"},
+  {id:12, name:"Nelson Barros de Castro Junior", curso:"Lic. Química", group:"Principal"},
+  {id:13, name:"Pedro Lucas de Oliveira Monteiro", curso:"Eng. Agrícola e Amb.", group:"Principal"},
+  {id:14, name:"João Victor Lúcio de Carvalho Silva", curso:"Equipe Base", group:"Base"},
+  {id:15, name:"Leonardo Henrique Amâncio Pedrosa", curso:"Equipe Base", group:"Base"},
+  {id:16, name:"Mateus Henrique da Silva Correia", curso:"Equipe Base", group:"Base"},
+  {id:17, name:"Pablo José Mesnard Cavalcante", curso:"Equipe Base", group:"Base"},
+  {id:18, name:"Rui Vitor Guedes Moreira da Silva", curso:"Equipe Base", group:"Base"},
+  {id:19, name:"Rinaldo Elias Maranhão", curso:"Comissão", group:"Principal"},
+  {id:20, name:"Roberto Vinícius Cavalcanti Freitas", curso:"Comissão", group:"Base"}
+];
+
+const POSITIONS = ['FD', 'LD', 'C', 'LE', 'FE', 'LL'];
+const POSITION_LABELS = {FD:'Fundo Dir.', LD:'Lat. Dir.', C:'Centro', LE:'Lat. Esq.', FE:'Fundo Esq.', LL:'Lance Livre'};
+
+var state = {
+  athletes: [],
+  sessions: [],
+  attendance: {},    
+  shooting: {},      
+  sessionMeta: {},   
+  publishedStats: {},
+  passwords: {},     
+  currentSession: null
+};
+
+let selectedShotTypeFilter = 'all';
+let currentEditingZone = null;
+var currentAthleteId = null;
+
+function loadInitialState() {
+  try {
+    const s = localStorage.getItem('rural_pro_state');
+    if (s) state = JSON.parse(s);
+  } catch(e){}
+  
+  if (!state) state = {};
+  if (!state.athletes || !Array.isArray(state.athletes) || !state.athletes.length) state.athletes = [...DEFAULT_ATHLETES];
+  if (!state.sessions || !Array.isArray(state.sessions)) state.sessions = [];
+  if (!state.attendance) state.attendance = {};
+  if (!state.shooting) state.shooting = {};
+  if (!state.sessionMeta) state.sessionMeta = {};
+  if (!state.publishedStats) state.publishedStats = {};
+  if (!state.passwords) state.passwords = {};
+
+  state.athletes.forEach(a => {
+    if (!state.passwords[a.id]) {
+      state.passwords[a.id] = { pass: 'rural123', isFirstLogin: true };
+    }
+  });
+
+  populateAthleteLoginDropdown();
+}
+
+function saveStateLocalOnly() {
+  try {
+    localStorage.setItem('rural_pro_state', JSON.stringify(state));
+  } catch(e){}
+}
+
+function saveState() {
+  saveStateLocalOnly();
+  if (window.cloudSyncPush) window.cloudSyncPush();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function getTodayString() {
+  const now = new Date();
+  const d = String(now.getDate()).padStart(2, '0');
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const days = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  const h = String(now.getHours()).padStart(2, '0');
+  const min = String(now.getMinutes()).padStart(2, '0');
+  return `${d}/${m} – ${days[now.getDay()]} às ${h}:${min}`;
+}
+
+function calcFreq(aid) {
+  let totalValid = 0, present = 0, late = 0, absent = 0, injury = 0, justified = 0;
+  const sessions = state.sessions || [];
+  const attendance = state.attendance || {};
+  
+  sessions.forEach(s => {
+    const st = attendance[`${s}__${aid}`] || 'Ausente';
+    if (st === 'Presente') { present++; totalValid++; }
+    else if (st === 'Atraso') { late++; totalValid++; }
+    else if (st === 'Ausente') { absent++; totalValid++; }
+    else if (st === 'Lesionado') injury++;
+    else if (st === 'Justificado') justified++;
+  });
+  const pct = totalValid > 0 ? Math.round(((present + late) / totalValid) * 1000) / 10 : 0;
+  return { pct, present, late, absent, injury, justified, totalValid };
+}
+
+function calcShootingPct(aid) {
+  let hits = 0, misses = 0;
+  const sessions = state.sessions || [];
+  const shooting = state.shooting || {};
+  
+  sessions.forEach(s => {
+    const k = `${s}__${aid}`;
+    if (shooting[k]) {
+      POSITIONS.forEach(p => {
+        if (shooting[k][p]) {
+          ['two','three','ft'].forEach(t => {
+            if (shooting[k][p][t]) {
+              hits += shooting[k][p][t].hits || 0;
+              misses += shooting[k][p][t].misses || 0;
+            }
+          });
+        }
+      });
+    }
+  });
+  const total = hits + misses;
+  return total > 0 ? Math.round((hits / total) * 100) : 0;
+}
+
+function goTab(tab) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'inicio') renderDashboard();
+  if (tab === 'chamada') renderChamada();
+  if (tab === 'atletas') renderAthletes();
+  if (tab === 'relatorio') renderRelatorio();
+}
+
+function toggleTheme() {
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  document.documentElement.setAttribute('data-theme', isLight ? 'dark' : 'light');
+  showToast(isLight ? 'Modo Escuro Ativado' : 'Modo Sol / Alto Contraste Ativado');
+}
+
+function renderDashboard() {
+  const kpis = document.getElementById('dash-kpis');
+  const athletes = state.athletes || [];
+  const sessions = state.sessions || [];
+  const avgFreq = athletes.length ? Math.round(athletes.reduce((a,b) => a + calcFreq(b.id).pct, 0) / athletes.length) : 0;
+  kpis.innerHTML = `
+    <div class="stat-card"><div class="stat-val">${athletes.length}</div><div class="stat-lbl">Atletas</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--gold);">${sessions.length}</div><div class="stat-lbl">Treinos</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--state-present);">${avgFreq}%</div><div class="stat-lbl">Freq. Média</div></div>`;
+
+  const sum = document.getElementById('dash-session-summary');
+  if (!state.currentSession) {
+    sum.innerHTML = '<div class="sec-label">Nenhum treino selecionado</div><p style="font-size:11px;">Crie um treino na aba Chamada para iniciar.</p>';
+    return;
+  }
+  const meta = (state.sessionMeta && state.sessionMeta[state.currentSession]) || {pse:'-', notes:'Sem anotações'};
+  sum.innerHTML = `
+    <div class="sec-label">Último Treino: ${state.currentSession}</div>
+    <p style="font-size:12px; font-weight:800; margin-top:4px;">Carga PSE: <span style="color:var(--gold);">${meta.pse || '-'} / 10</span></p>
+    <p style="font-size:11px; color:var(--text2); margin-top:2px;">"${meta.notes || 'Sem observações'}"</p>`;
+}
+
+function renderChamada() {
+  const sl = document.getElementById('sessions-list');
+  const sessions = state.sessions || [];
+  sl.innerHTML = sessions.map(s => `
+    <div class="session-chip ${s===state.currentSession?'active':''}" onclick="selectSession('${s}')">
+      <span>${s}</span>
+      <span class="del-btn" onclick="event.stopPropagation(); deleteSession('${s}')" title="Excluir treino">✕</span>
+    </div>
+  `).join('');
+
+  const list = document.getElementById('attend-list');
+  if (!state.currentSession) {
+    list.innerHTML = '<p style="text-align:center; padding:20px; font-size:12px;">Selecione ou crie um treino.</p>';
+    document.getElementById('session-meta-panel').style.display = 'none';
+    return;
+  }
+  
+  document.getElementById('session-meta-panel').style.display = 'block';
+  const meta = (state.sessionMeta && state.sessionMeta[state.currentSession]) || {pse:'', notes:''};
+  document.getElementById('session-pse-input').value = meta.pse || '';
+  document.getElementById('session-notes-input').value = meta.notes || '';
+
+  const athletes = state.athletes || [];
+  const attendance = state.attendance || {};
+
+  list.innerHTML = athletes.map(a => {
+    const st = attendance[`${state.currentSession}__${a.id}`] || 'Ausente';
+    return `
+      <div class="attend-row">
+        <div>
+          <div class="attend-name">${a.name}</div>
+          <div class="attend-sub">${a.curso} · ${a.group}</div>
+        </div>
+        <div class="seg-5">
+          <button class="seg-btn P ${st==='Presente'?'active':''}" onclick="setAttend(${a.id},'Presente')">Pres.</button>
+          <button class="seg-btn A ${st==='Atraso'?'active':''}" onclick="setAttend(${a.id},'Atraso')">Atr.</button>
+          <button class="seg-btn F ${st==='Ausente'?'active':''}" onclick="setAttend(${a.id},'Ausente')">Falta</button>
+          <button class="seg-btn DM ${st==='Lesionado'?'active':''}" onclick="setAttend(${a.id},'Lesionado')" title="Departamento Médico / Lesionado">DM</button>
+          <button class="seg-btn J ${st==='Justificado'?'active':''}" onclick="setAttend(${a.id},'Justificado')" title="Falta Justificada">Just.</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function setAttend(aid, status) {
+  if (!state.attendance) state.attendance = {};
+  state.attendance[`${state.currentSession}__${aid}`] = status;
+  saveState();
+  renderChamada();
+}
+
+function selectSession(s) { state.currentSession = s; renderChamada(); }
+
+function openAddSession() { 
+  document.getElementById('session-input').value = getTodayString();
+  document.getElementById('modal-session').classList.add('open'); 
+}
+function confirmAddSession() {
+  const v = document.getElementById('session-input').value.trim();
+  if (!v) return;
+  if (!state.sessions) state.sessions = [];
+  if (!state.sessions.includes(v)) {
+    state.sessions.push(v);
+    state.currentSession = v;
+    saveState();
+  }
+  closeModal('modal-session');
+  renderChamada();
+}
+
+function deleteSession(sid) {
+  if (!confirm(`Deseja realmente excluir o treino "${sid}"?`)) return;
+  
+  state.sessions = (state.sessions || []).filter(s => s !== sid);
+  if (state.sessionMeta) delete state.sessionMeta[sid];
+  
+  if (state.attendance) {
+    Object.keys(state.attendance).forEach(k => {
+      if (k.startsWith(`${sid}__`)) delete state.attendance[k];
+    });
+  }
+  if (state.shooting) {
+    Object.keys(state.shooting).forEach(k => {
+      if (k.startsWith(`${sid}__`)) delete state.shooting[k];
+    });
+  }
+
+  if (state.currentSession === sid) {
+    state.currentSession = state.sessions.length ? state.sessions[state.sessions.length - 1] : null;
+  }
+  saveState();
+  showToast(`Treino "${sid}" excluído.`);
+  renderChamada();
+  renderDashboard();
+}
+
+function saveSessionMeta() {
+  if (!state.currentSession) return;
+  if (!state.sessionMeta) state.sessionMeta = {};
+  state.sessionMeta[state.currentSession] = {
+    pse: document.getElementById('session-pse-input').value,
+    notes: document.getElementById('session-notes-input').value
+  };
+  saveState();
+}
+
+function openAddAthleteModal() {
+  document.getElementById('new-ath-name').value = '';
+  document.getElementById('new-ath-curso').value = '';
+  document.getElementById('new-ath-pass').value = 'rural123';
+  document.getElementById('modal-add-athlete').classList.add('open');
+}
+
+function confirmAddAthlete() {
+  const name = document.getElementById('new-ath-name').value.trim();
+  const curso = document.getElementById('new-ath-curso').value.trim() || 'Não informado';
+  const group = document.getElementById('new-ath-group').value;
+  const initPass = document.getElementById('new-ath-pass').value.trim() || 'rural123';
+
+  if (!name) { showToast('Por favor, digite o nome do integrante.'); return; }
+
+  const athletes = state.athletes || [];
+  const maxId = athletes.reduce((max, a) => Math.max(max, a.id), 0);
+  const newId = maxId + 1;
+  const newAthlete = { id: newId, name, curso, group };
+
+  if (!state.athletes) state.athletes = [];
+  if (!state.passwords) state.passwords = {};
+
+  state.athletes.push(newAthlete);
+  state.passwords[newId] = { pass: initPass, isFirstLogin: true };
+  
+  saveState();
+  populateAthleteLoginDropdown();
+  closeModal('modal-add-athlete');
+  renderAthletes();
+  showToast(`Atleta "${name}" cadastrado! Senha inicial: ${initPass}`);
+}
+
+function openManagePasswordsModal() {
+  const list = document.getElementById('passwords-manage-list');
+  const athletes = state.athletes || [];
+  list.innerHTML = athletes.map(a => {
+    const p = (state.passwords && state.passwords[a.id]) ? state.passwords[a.id].pass : 'rural123';
+    return `
+      <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg3); padding:8px 12px; border-radius:10px;">
+        <div style="font-size:12px;">
+          <b>${a.name}</b>
+          <div style="font-size:10px; color:var(--text3);">Senha atual: <span style="color:var(--gold);">${p}</span></div>
+        </div>
+        <button class="session-chip active" style="font-size:10px; padding:4px 8px;" onclick="resetAthletePassword(${a.id})">Redefinir</button>
+      </div>`;
+  }).join('');
+  
+  document.getElementById('modal-manage-passwords').classList.add('open');
+}
+
+function resetAthletePassword(aid) {
+  if (!state.passwords) state.passwords = {};
+  state.passwords[aid] = { pass: 'rural123', isFirstLogin: true };
+  saveState();
+  showToast('Senha redefinida para rural123');
+  openManagePasswordsModal();
+}
+
+function renderAthletes() {
+  const q = document.getElementById('athlete-search').value.toLowerCase();
+  const sort = document.getElementById('athlete-sort').value;
+  const athletes = state.athletes || [];
+  
+  let list = athletes.filter(a => a.name.toLowerCase().includes(q) || a.curso.toLowerCase().includes(q));
+  
+  if (sort === 'freq-desc') list.sort((a,b) => calcFreq(b.id).pct - calcFreq(a.id).pct);
+  if (sort === 'freq-asc') list.sort((a,b) => calcFreq(a.id).pct - calcFreq(b.id).pct);
+  if (sort === 'shot-desc') list.sort((a,b) => calcShootingPct(b.id) - calcShootingPct(a.id));
+  if (sort === 'name') list.sort((a,b) => a.name.localeCompare(b.name));
+
+  document.getElementById('athlete-cards').innerHTML = list.map(a => {
+    const f = calcFreq(a.id);
+    const shotPct = calcShootingPct(a.id);
+    return `
+      <div class="athlete-card">
+        <div class="avatar">${a.name.substr(0,2).toUpperCase()}</div>
+        <div style="flex:1;">
+          <div class="attend-name">${a.name}</div>
+          <div class="attend-sub">${a.curso} · ${a.group}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:15px; font-weight:900; color:var(--gold);">${f.pct}% Freq.</div>
+          <div style="font-size:10px; color:var(--state-present); font-weight:800;">${shotPct}% Arremesso</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function generateTeams(numTeams) {
+  if (!state.currentSession) { showToast('Selecione um treino na aba Chamada primeiro.'); return; }
+  
+  const athletes = state.athletes || [];
+  const attendance = state.attendance || {};
+
+  const activeAthletes = athletes.filter(a => {
+    const st = attendance[`${state.currentSession}__${a.id}`];
+    return st === 'Presente' || st === 'Atraso';
+  }).map(a => {
+    const shotPct = calcShootingPct(a.id);
+    const freqPct = calcFreq(a.id).pct;
+    const rating = Math.round((shotPct * 0.7) + (freqPct * 0.3));
+    return { ...a, rating, shotPct };
+  });
+
+  if (activeAthletes.length < numTeams) { showToast('Poucos atletas presentes para dividir os times.'); return; }
+
+  activeAthletes.sort((a,b) => b.rating - a.rating);
+  const teams = Array.from({length: numTeams}, () => []);
+  
+  activeAthletes.forEach((player, idx) => {
+    const round = Math.floor(idx / numTeams);
+    const teamIndex = (round % 2 === 0) ? (idx % numTeams) : (numTeams - 1 - (idx % numTeams));
+    teams[teamIndex].push(player);
+  });
+
+  document.getElementById('teams-output').innerHTML = teams.map((t, i) => {
+    const avgRating = Math.round(t.reduce((acc, p) => acc + p.rating, 0) / t.length);
+    return `
+    <div class="team-box">
+      <div class="team-title">
+        <span>Time ${i+1} (${t.length} Jogadores)</span> 
+        <span style="font-size:11px; background:var(--gold); color:#000; padding:2px 8px; border-radius:99px;">Rating Média: ${avgRating}</span>
+      </div>
+      ${t.map(p => `
+        <div class="team-player">
+          <div>
+            <b>${p.name}</b> 
+            <span style="font-size:10px; color:var(--text3);">(${p.group})</span>
+          </div>
+          <span style="font-size:11px; font-weight:800; color:var(--gold);">Rating: ${p.rating} pts</span>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+function renderReportForAthlete(aid) {
+  const sel = document.getElementById('report-athlete-select');
+  const athletes = state.athletes || [];
+  
+  if (!sel.options.length) {
+    sel.innerHTML = athletes.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+  }
+  const athleteId = aid || sel.value;
+  sel.value = athleteId;
+
+  const zoneCoords = {
+    FE: { x: 135, y: 100 },
+    FD: { x: 365, y: 100 },
+    LE: { x: 110, y: 310 },
+    LD: { x: 390, y: 310 },
+    C:  { x: 250, y: 290 },
+    LL: { x: 250, y: 152 }
+  };
+
+  let labelsHTML = '';
+  const sessions = state.sessions || [];
+  const shooting = state.shooting || {};
+
+  POSITIONS.forEach(pos => {
+    let hits = 0, misses = 0;
+    sessions.forEach(s => {
+      const k = `${s}__${athleteId}`;
+      if (shooting[k] && shooting[k][pos]) {
+        const types = selectedShotTypeFilter === 'all' ? ['two','three','ft'] : [selectedShotTypeFilter];
+        types.forEach(t => {
+          if (shooting[k][pos][t]) {
+            hits += shooting[k][pos][t].hits || 0;
+            misses += shooting[k][pos][t].misses || 0;
+          }
+        });
+      }
+    });
+
+    const total = hits + misses;
+    const pct = total > 0 ? Math.round((hits / total) * 100) : 0;
+
+    let color = '#1a3b57';
+    if (total > 0) {
+      if (pct >= 60) color = '#279c64';
+      else if (pct >= 40) color = '#c18b22';
+      else color = '#bd454c';
+    }
+
+    const path = document.getElementById(`zone-${pos}`);
+    if (path) path.setAttribute('fill', color);
+
+    const coords = zoneCoords[pos];
+    if (coords) {
+      const mainText = total > 0 ? `${pct}%` : `${pos}`;
+      const subText = total > 0 ? `(${hits}/${total})` : ``;
+      labelsHTML += `
+        <text x="${coords.x}" y="${coords.y - (subText ? 6 : 0)}" fill="#ffffff" font-size="13" font-weight="900" text-anchor="middle" dominant-baseline="middle" style="pointer-events:none; text-shadow:0 2px 4px rgba(0,0,0,0.8);">${mainText}</text>
+        ${subText ? `<text x="${coords.x}" y="${coords.y + 10}" fill="#ffd45a" font-size="10" font-weight="800" text-anchor="middle" dominant-baseline="middle" style="pointer-events:none; text-shadow:0 1px 3px rgba(0,0,0,0.8);">${subText}</text>` : ''}
+      `;
+    }
+  });
+
+  const el = document.getElementById('court-zone-labels');
+  if (el) el.innerHTML = labelsHTML;
+}
+
+function openZoneCounter(pos) {
+  const aid = document.getElementById('report-athlete-select').value;
+  if (!state.currentSession) { showToast('Selecione um treino ativo primeiro.'); return; }
+  currentEditingZone = pos;
+  
+  document.getElementById('zone-modal-title').textContent = `Arremessos (${POSITION_LABELS[pos]})`;
+  const key = `${state.currentSession}__${aid}`;
+  if (!state.shooting) state.shooting = {};
+  if (!state.shooting[key]) state.shooting[key] = {};
+  if (!state.shooting[key][pos]) state.shooting[key][pos] = { two:{hits:0,misses:0}, three:{hits:0,misses:0}, ft:{hits:0,misses:0} };
+  
+  const data = state.shooting[key][pos];
+  
+  document.getElementById('zone-counter-controls').innerHTML = ['two', 'three', 'ft'].map(type => `
+    <div style="background:var(--bg3); padding:8px 12px; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:12px; font-weight:800;">${type==='two'?'2PT':type==='three'?'3PT':'Lance Livre'}</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="btn-icon" onclick="modShot('${type}','hits',-1)">-</button>
+        <span style="font-size:13px; font-weight:900; width:24px; text-align:center;">${data[type].hits}</span>
+        <button class="btn-icon" onclick="modShot('${type}','hits',1)">+</button>
+        <span style="font-size:10px; color:var(--text3); margin:0 4px;">Erros:</span>
+        <button class="btn-icon" onclick="modShot('${type}','misses',-1)">-</button>
+        <span style="font-size:13px; font-weight:900; width:24px; text-align:center;">${data[type].misses}</span>
+        <button class="btn-icon" onclick="modShot('${type}','misses',1)">+</button>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('modal-zone-counter').classList.add('open');
+}
+
+function modShot(type, field, delta) {
+  const aid = document.getElementById('report-athlete-select').value;
+  const key = `${state.currentSession}__${aid}`;
+  const val = state.shooting[key][currentEditingZone][type][field] + delta;
+  if (val >= 0) {
+    state.shooting[key][currentEditingZone][type][field] = val;
+    saveState();
+    openZoneCounter(currentEditingZone);
+    renderReportForAthlete(aid);
+  }
+}
+
+function setShotTypeFilter(type) {
+  selectedShotTypeFilter = type;
+  ['all','two','three','ft'].forEach(t => document.getElementById(`stype-${t}`).classList.remove('active'));
+  document.getElementById(`stype-${type}`).classList.add('active');
+  renderReportForAthlete();
+}
+
+function renderRelatorio() { renderReportForAthlete(); }
+
+function publishAllStats() {
+  if (!state.publishedStats) state.publishedStats = {};
+  const athletes = state.athletes || [];
+  const sessions = state.sessions || [];
+  const attendance = state.attendance || {};
+  
+  athletes.forEach(a => {
+    const f = calcFreq(a.id);
+    const shotPct = calcShootingPct(a.id);
+    
+    const history = sessions.map(s => ({
+      session: s,
+      status: attendance[`${s}__${a.id}`] || 'Ausente'
+    }));
+
+    state.publishedStats[a.id] = {
+      name: a.name,
+      curso: a.curso,
+      group: a.group,
+      freqPct: f.pct,
+      present: f.present,
+      late: f.late,
+      absent: f.absent,
+      shotPct: shotPct,
+      history: history,
+      updatedAt: new Date().toLocaleString('pt-BR')
+    };
+  });
+
+  saveState();
+  showToast('📢 Resultados publicados para todos os perfis!');
+}
+
+function resetAllData() {
+  if (!confirm("ATENÇÃO: Deseja apagar TODOS os treinos, chamadas e registros de arremessos? Esta ação não pode ser desfeita.")) return;
+  
+  state = {
+    athletes: [...DEFAULT_ATHLETES],
+    sessions: [],
+    attendance: {},
+    shooting: {},
+    sessionMeta: {},
+    publishedStats: {},
+    passwords: {},
+    currentSession: null
+  };
+  
+  saveState();
+  closeModal('modal-backup');
+  showToast('Todos os dados foram excluídos.');
+  renderDashboard();
+  renderChamada();
+}
+
+function openBackupModal() { document.getElementById('modal-backup').classList.add('open'); }
+function downloadJSONBackup() {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `rural_hoops_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+function restoreJSONBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    try {
+      state = JSON.parse(evt.target.result);
+      saveState();
+      populateAthleteLoginDropdown();
+      closeModal('modal-backup');
+      showToast('Dados restaurados com sucesso!');
+      renderDashboard();
+    } catch(err) { showToast('Arquivo JSON inválido.'); }
+  };
+  reader.readAsText(file);
+}
+
+function exportCSV() {
+  let csv = '\uFEFFNome;Curso;Grupo;Frequencia %;Aproveitamento Arremesso %\n';
+  const athletes = state.athletes || [];
+  athletes.forEach(a => {
+    csv += `${a.name};${a.curso};${a.group};${calcFreq(a.id).pct}%;${calcShootingPct(a.id)}%\n`;
+  });
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'relatorio_rural_hoops.csv';
+  a.click();
+}
+
+function populateAthleteLoginDropdown() {
+  const sel = document.getElementById('login-athlete-id');
+  const athletes = state.athletes || [];
+  if (sel) {
+    sel.innerHTML = athletes.map(a => `<option value="${a.id}">${a.name} (${a.group})</option>`).join('');
+  }
+}
+
+function setLoginTab(t) {
+  document.getElementById('lform-admin').style.display = t==='admin'?'block':'none';
+  document.getElementById('lform-athlete').style.display = t==='athlete'?'block':'none';
+  document.getElementById('ltab-admin').classList.toggle('active', t==='admin');
+  document.getElementById('ltab-athlete').classList.toggle('active', t==='athlete');
+  if (t === 'athlete') populateAthleteLoginDropdown();
+}
+
+function doAdminLogin() {
+  if (document.getElementById('login-admin-pass').value === 'rural2026') {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    renderDashboard();
+  } else showToast('Senha da comissão incorreta.');
+}
+
+function doAthleteLogin() {
+  const aid = document.getElementById('login-athlete-id').value;
+  const pass = document.getElementById('login-athlete-pass').value.trim();
+  const athletes = state.athletes || [];
+  
+  if (!aid || !pass) { showToast('Selecione seu Nome e digite sua Senha.'); return; }
+  
+  const found = athletes.find(a => String(a.id) === String(aid));
+  if (found) {
+    const userPassInfo = (state.passwords && state.passwords[found.id]) ? state.passwords[found.id] : { pass: 'rural123', isFirstLogin: true };
+    
+    if (pass === userPassInfo.pass) {
+      currentAthleteId = found.id;
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('athlete-screen').style.display = 'flex';
+      renderAthleteSelf();
+
+      if (userPassInfo.isFirstLogin) {
+        openChangePasswordModal(true);
+      }
+    } else {
+      showToast('Senha incorreta.');
+    }
+  } else {
+    showToast('Atleta não encontrado.');
+  }
+}
+
+function openChangePasswordModal(isFirst = false) {
+  document.getElementById('new-personal-pass').value = '';
+  document.getElementById('confirm-personal-pass').value = '';
+  
+  if (isFirst) {
+    document.getElementById('change-pass-title').textContent = '👋 Primeiro Acesso!';
+    document.getElementById('change-pass-desc').textContent = 'Esta é sua primeira vez no app. Crie uma nova senha pessoal para continuar.';
+    document.getElementById('cancel-pass-btn').style.display = 'none';
+  } else {
+    document.getElementById('change-pass-title').textContent = '🔒 Alterar Sua Senha';
+    document.getElementById('change-pass-desc').textContent = 'Digite sua nova senha pessoal abaixo.';
+    document.getElementById('cancel-pass-btn').style.display = 'block';
+  }
+
+  document.getElementById('modal-change-pass').classList.add('open');
+}
+
+function confirmChangePassword() {
+  const p1 = document.getElementById('new-personal-pass').value.trim();
+  const p2 = document.getElementById('confirm-personal-pass').value.trim();
+
+  if (!p1 || p1.length < 4) { showToast('A senha deve ter pelo menos 4 caracteres.'); return; }
+  if (p1 !== p2) { showToast('As senhas não coincidem.'); return; }
+
+  if (!state.passwords) state.passwords = {};
+  state.passwords[currentAthleteId] = { pass: p1, isFirstLogin: false };
+  saveState();
+  closeModal('modal-change-pass');
+  showToast('Sua senha foi alterada com sucesso!');
+}
+
+function renderAthleteCourtMap(aid) {
+  const zoneCoords = {
+    FE: { x: 135, y: 100 },
+    FD: { x: 365, y: 100 },
+    LE: { x: 110, y: 310 },
+    LD: { x: 390, y: 310 },
+    C:  { x: 250, y: 290 },
+    LL: { x: 250, y: 152 }
+  };
+
+  let labelsHTML = '';
+  const sessions = state.sessions || [];
+  const shooting = state.shooting || {};
+
+  POSITIONS.forEach(pos => {
+    let hits = 0, misses = 0;
+    sessions.forEach(s => {
+      const k = `${s}__${aid}`;
+      if (shooting[k] && shooting[k][pos]) {
+        ['two','three','ft'].forEach(t => {
+          if (shooting[k][pos][t]) {
+            hits += shooting[k][pos][t].hits || 0;
+            misses += shooting[k][pos][t].misses || 0;
+          }
+        });
+      }
+    });
+
+    const total = hits + misses;
+    const pct = total > 0 ? Math.round((hits / total) * 100) : 0;
+
+    let color = '#1a3b57';
+    if (total > 0) {
+      if (pct >= 60) color = '#279c64';
+      else if (pct >= 40) color = '#c18b22';
+      else color = '#bd454c';
+    }
+
+    const path = document.getElementById(`ath-zone-${pos}`);
+    if (path) path.setAttribute('fill', color);
+
+    const coords = zoneCoords[pos];
+    if (coords) {
+      const mainText = total > 0 ? `${pct}%` : `${pos}`;
+      const subText = total > 0 ? `(${hits}/${total})` : ``;
+      labelsHTML += `
+        <text x="${coords.x}" y="${coords.y - (subText ? 6 : 0)}" fill="#ffffff" font-size="13" font-weight="900" text-anchor="middle" dominant-baseline="middle" style="pointer-events:none; text-shadow:0 2px 4px rgba(0,0,0,0.8);">${mainText}</text>
+        ${subText ? `<text x="${coords.x}" y="${coords.y + 10}" fill="#ffd45a" font-size="10" font-weight="800" text-anchor="middle" dominant-baseline="middle" style="pointer-events:none; text-shadow:0 1px 3px rgba(0,0,0,0.8);">${subText}</text>` : ''}
+      `;
+    }
+  });
+
+  const el = document.getElementById('ath-court-zone-labels');
+  if (el) el.innerHTML = labelsHTML;
+}
+
+function renderAthleteSelf() {
+  const athletes = state.athletes || [];
+  const a = athletes.find(x => x.id === currentAthleteId);
+  if (!a) return;
+
+  const nameEl = document.getElementById('athlete-self-name');
+  const subEl = document.getElementById('athlete-self-sub');
+  if (nameEl) nameEl.textContent = a.name;
+  if (subEl) subEl.textContent = `${a.curso || 'Não informado'} · ${a.group || 'Elenco'}`;
+
+  const pub = (state.publishedStats && state.publishedStats[a.id]) ? state.publishedStats[a.id] : null;
+  const f = pub ? { pct: pub.freqPct || 0, present: pub.present || 0 } : calcFreq(a.id);
+  const shotPct = pub ? (pub.shotPct || 0) : calcShootingPct(a.id);
+
+  const statsEl = document.getElementById('athlete-self-stats');
+  if (statsEl) {
+    statsEl.innerHTML = `
+      <div class="stat-card"><div class="stat-val" style="color:var(--gold);">${f.pct}%</div><div class="stat-lbl">Frequência</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--state-present);">${f.present}</div><div class="stat-lbl">Presenças</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--state-injury);">${shotPct}%</div><div class="stat-lbl">Arremesso</div></div>`;
+  }
+
+  renderAthleteCourtMap(a.id);
+
+  const historyList = (pub && pub.history) ? pub.history : (state.sessions || []).map(s => ({
+    session: s,
+    status: (state.attendance && state.attendance[`${s}__${a.id}`]) || 'Ausente'
+  }));
+
+  const histEl = document.getElementById('athlete-self-history');
+  if (histEl) {
+    histEl.innerHTML = `
+      <div class="sec-label" style="margin-bottom:8px;">Histórico de Presenças</div>
+      ${historyList.length ? historyList.map(h => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:12px;">
+          <span>${h.session}</span>
+          <span class="seg-btn ${h.status==='Presente'?'P':h.status==='Atraso'?'A':h.status==='Lesionado'?'DM':h.status==='Justificado'?'J':'F'} active" style="padding:4px 8px; font-size:10px; flex:none;">${h.status}</span>
+        </div>`).join('') : '<p style="font-size:11px; color:var(--text3);">Nenhum treino registrado ainda para este atleta.</p>'}
+      ${pub ? `<p style="font-size:9px; color:var(--text3); margin-top:10px; text-align:right;">Publicado pela comissão em: ${pub.updatedAt}</p>` : '<p style="font-size:9px; color:var(--gold); margin-top:10px;">⚡ Exibindo dados em tempo real.</p>'}
+    `;
+  }
+}
+
+function logout() {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('athlete-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-athlete-pass').value = '';
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+loadInitialState();
+</script>
+</body>
+</html>
