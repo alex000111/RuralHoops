@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071426">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Rural Scout</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css?v=12">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Rural Scout">
+        <span class="brand-mark">RS</span>
+        <span><b>Rural Scout</b><small>Scout rápido · Basquetebol UFRPE</small></span>
+      </a>
+      <div class="top-actions">
+        <button class="icon-button" id="roster-button" type="button" title="Elenco" aria-label="Abrir elenco">♟</button>
+        <button class="secondary-button compact" id="opponent-roster-button" type="button">Adversário</button>
+        <button class="secondary-button compact" id="new-game-button" type="button">Nova partida</button>
+      </div>
+    </header>
+
+    <section class="scoreboard" aria-label="Placar da partida">
+      <div class="score-team home-team">
+        <span id="home-label">Rural</span>
+        <strong id="home-score">0</strong>
+      </div>
+      <div class="score-center">
+        <select id="period-select" class="period-select" aria-label="Período">
+          <option value="1Q">1º período</option>
+          <option value="2Q">2º período</option>
+          <option value="3Q">3º período</option>
+          <option value="4Q">4º período</option>
+          <option value="OT1">Prorrogação 1</option>
+          <option value="OT2">Prorrogação 2</option>
+        </select>
+        <button id="clock-button" class="game-clock" type="button" aria-label="Iniciar ou pausar cronômetro">10:00</button>
+        <span id="game-status" class="live-status"><i></i>Pronto</span>
+      </div>
+      <div class="score-team away-team">
+        <span id="opponent-name">Adversário</span>
+        <strong id="away-score">0</strong>
+      </div>
+    </section>
+
+    <section class="session-switch" aria-label="Tipo de sessão">
+      <span>Uso da sessão</span>
+      <div role="group" aria-label="Selecionar jogo ou treino">
+        <button class="session-button active" type="button" data-session-mode="game">🏀 Jogo</button>
+        <button class="session-button" type="button" data-session-mode="training">◎ Treino</button>
+      </div>
+      <small id="session-help">Scout de partida e análise do adversário</small>
+    </section>
+
+    <section class="phase-switch" aria-label="Contexto da posse">
+      <span>Fase da jogada</span>
+      <div role="group" aria-label="Selecionar ataque ou defesa">
+        <button class="phase-button attack active" type="button" data-phase="attack">⚡ Ataque</button>
+        <button class="phase-button defense" type="button" data-phase="defense">◆ Defesa</button>
+      </div>
+      <small id="phase-help">Registrando ações ofensivas da Rural</small>
+    </section>
+
+    <main class="workspace">
+      <section class="court-panel card">
+        <div class="section-heading">
+          <div><small>Registro espacial</small><h1>Toque onde a ação aconteceu</h1></div>
+          <button id="undo-button" class="secondary-button compact" type="button" disabled>↶ Desfazer</button>
+        </div>
+
+        <div class="court-wrap">
+          <svg id="scout-court" class="court" viewBox="-30 -10 560 500" role="img" aria-label="Meia-quadra interativa de basquete baseada nas proporções de 15 por 14 metros">
+            <rect class="court-base" x="12" y="12" width="476" height="444" rx="20"/>
+            <g class="zones">
+              <path data-zone="FE" d="M28 28 H190 L250 75 L28 155 Z"/>
+              <path data-zone="FD" d="M310 28 H472 V155 L250 75 Z"/>
+              <path data-zone="LE" d="M28 155 L250 75 L60 442 H28 Z"/>
+              <path data-zone="C" d="M250 75 L440 442 H60 Z"/>
+              <path data-zone="LD" d="M250 75 L472 155 V442 H440 Z"/>
+              <path data-zone="LL" d="M197 200 A53 53 0 0 0 303 200 L197 200 Z"/>
+            </g>
+            <g class="court-lines" pointer-events="none">
+              <rect x="28" y="28" width="444" height="414" rx="3"/>
+              <path d="M55 28V117A200 200 0 0 0 445 117V28"/>
+              <rect x="177" y="28" width="146" height="172"/>
+              <circle cx="250" cy="200" r="53"/>
+              <path d="M213 75A37 37 0 0 0 287 75"/>
+              <path d="M223 64H277"/><circle cx="250" cy="75" r="7"/>
+              <path d="M197 442A53 53 0 0 1 303 442"/>
+            </g>
+            <g class="zone-labels" pointer-events="none">
+              <text x="112" y="82">FE</text><text x="388" y="82">FD</text>
+              <text x="105" y="324">LE</text><text x="395" y="324">LD</text>
+              <text x="250" y="350">C</text><text x="250" y="231">LL</text>
+            </g>
+            <g id="shot-markers" class="shot-markers" pointer-events="none"></g>
+          </svg>
+          <div class="tap-coach" id="tap-coach"><span>☝</span> Toque em uma zona para registrar</div>
+        </div>
+
+        <div class="opponent-controls">
+          <span>Pontos do adversário</span>
+          <div>
+            <button type="button" data-away-points="1">+1</button>
+            <button type="button" data-away-points="2">+2</button>
+            <button type="button" data-away-points="3">+3</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="stats-panel card">
+        <div class="panel-tabs three" role="tablist">
+          <button class="panel-tab active" type="button" data-panel="timeline">Jogadas</button>
+          <button class="panel-tab" type="button" data-panel="boxscore">Box score</button>
+          <button class="panel-tab" type="button" data-panel="analysis">Análise</button>
+        </div>
+        <section id="timeline-panel" class="panel-content active">
+          <div id="last-action" class="last-action empty">A primeira jogada aparecerá aqui.</div>
+          <div id="timeline" class="timeline"></div>
+        </section>
+        <section id="boxscore-panel" class="panel-content">
+          <div class="table-scroll">
+            <table class="boxscore-table">
+              <thead><tr><th>Atleta</th><th>PTS</th><th>FG</th><th>3P</th><th>FT</th><th>eFG%</th><th>REB</th><th>AST</th><th>POT</th><th>CRI</th><th>STL</th><th>BLK</th><th>DEF</th><th>TO</th><th>PF</th><th>FD</th></tr></thead>
+              <tbody id="boxscore-body"></tbody>
+            </table>
+          </div>
+        </section>
+        <section id="analysis-panel" class="panel-content">
+          <div class="analysis-toolbar">
+            <select id="analysis-period" class="context-select" aria-label="Filtrar análise por período">
+              <option value="all">Jogo inteiro</option><option value="1Q">1º período</option><option value="2Q">2º período</option><option value="3Q">3º período</option><option value="4Q">4º período</option><option value="OT1">Prorrogação 1</option><option value="OT2">Prorrogação 2</option>
+            </select>
+            <button id="export-csv" class="secondary-button compact" type="button">Exportar CSV</button>
+            <button id="export-json" class="secondary-button compact" type="button">Backup</button>
+          </div>
+          <div id="analysis-summary" class="analysis-summary"></div>
+          <div id="coach-insights" class="coach-insights"></div>
+          <div class="analysis-block training-plan-block">
+            <div class="analysis-title training-plan-title"><div><small>Desenvolvimento técnico</small><h3>Plano de treino recomendado</h3></div><button id="generate-training-plan" class="primary-button compact" type="button">Gerar treino</button></div>
+            <p class="training-disclaimer">As sugestões usam apenas os eventos registrados e devem ser revisadas por Ricardo antes de serem aplicadas.</p>
+            <div id="training-plan"></div>
+          </div>
+          <div class="analysis-block"><div class="analysis-title"><small>Criação ofensiva</small><h3>Conexões de passe</h3></div><div id="passing-network"></div></div>
+          <div class="analysis-block"><div class="analysis-title"><small>Mapa de eficiência</small><h3>Zonas da quadra</h3></div><div id="zone-analysis"></div></div>
+          <div class="analysis-block danger"><div class="analysis-title"><small>Plano de marcação</small><h3>Ameaças do adversário</h3></div><div id="opponent-analysis"></div></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div id="sheet-backdrop" class="sheet-backdrop" hidden></div>
+  <section id="action-sheet" class="action-sheet" aria-modal="true" role="dialog" aria-labelledby="sheet-title" hidden>
+    <div class="sheet-handle"></div>
+    <header class="sheet-header">
+      <div><small id="sheet-eyebrow">Zona selecionada</small><h2 id="sheet-title">Quem participou?</h2></div>
+      <button id="close-sheet" class="icon-button" type="button" aria-label="Fechar">×</button>
+    </header>
+
+    <div id="zoom-step" class="sheet-step">
+      <div class="selected-zone-card"><span id="zoom-zone-code">C</span><div><small>Região ampliada</small><b id="zoom-zone-name">Centro</b></div></div>
+      <p class="zoom-instruction">Toque no ponto exato em que a ação aconteceu.</p>
+      <div class="zoom-frame">
+        <svg id="zoom-court" class="zoom-court" viewBox="45 65 410 385" aria-label="Ampliação da região selecionada">
+          <rect class="court-base" x="12" y="12" width="476" height="444" rx="20"/>
+          <g class="zoom-zones">
+            <path d="M28 28 H190 L250 75 L28 155 Z"/><path d="M310 28 H472 V155 L250 75 Z"/>
+            <path d="M28 155 L250 75 L60 442 H28 Z"/><path d="M250 75 L440 442 H60 Z"/>
+            <path d="M250 75 L472 155 V442 H440 Z"/><path d="M197 200 A53 53 0 0 0 303 200 L197 200 Z"/>
+          </g>
+          <g class="court-lines" pointer-events="none">
+            <rect x="28" y="28" width="444" height="414" rx="3"/><path d="M55 28V117A200 200 0 0 0 445 117V28"/>
+            <rect x="177" y="28" width="146" height="172"/><circle cx="250" cy="200" r="53"/>
+            <path d="M213 75A37 37 0 0 0 287 75"/><path d="M223 64H277"/><circle cx="250" cy="75" r="7"/>
+            <path d="M197 442A53 53 0 0 1 303 442"/>
+          </g>
+          <circle id="exact-point-marker" cx="250" cy="320" r="10" hidden/>
+        </svg>
+      </div>
+      <button id="use-zone-center" class="repeat-player" type="button">Registrar no ponto médio desta zona</button>
+    </div>
+
+    <div id="player-step" class="sheet-step" hidden>
+      <div class="selected-zone-card"><span id="selected-zone-code">C</span><div><small>Região da quadra</small><b id="selected-zone-name">Centro</b></div></div>
+      <button id="repeat-player" class="repeat-player" type="button" hidden></button>
+      <input id="player-search" class="text-input" type="search" placeholder="Buscar atleta..." autocomplete="off">
+      <div id="player-grid" class="player-grid"></div>
+    </div>
+
+    <div id="action-step" class="sheet-step" hidden>
+      <button id="back-to-players" class="back-button" type="button">← Trocar atleta</button>
+      <div id="selected-player-card" class="selected-player-card"></div>
+      <div id="selected-context" class="selected-context"></div>
+      <h3>O que aconteceu?</h3>
+      <div id="attack-actions">
+        <details class="context-details" open>
+          <summary>Criação da jogada e contexto</summary>
+          <div class="context-grid">
+            <label>Último passe<select id="passer-select" class="context-select"><option value="">Sem passe identificado</option></select></label>
+            <label>Origem do passe<select id="pass-origin-select" class="context-select"><option value="">Não identificada</option><option value="FE">Fundo esquerdo</option><option value="FD">Fundo direito</option><option value="LE">Lateral esquerda</option><option value="C">Centro</option><option value="LD">Lateral direita</option><option value="LL">Lance livre</option><option value="BC">Quadra defensiva</option><option value="IN">Reposição</option></select></label>
+            <label>Tipo de passe<select id="pass-type-select" class="context-select"><option value="unknown">Não identificado</option><option value="direct">Direto</option><option value="bounce">Quicado</option><option value="overhead">Por cima</option><option value="skip">Skip pass</option><option value="lob">Lob</option><option value="handoff">Handoff</option><option value="entry">Entrada no poste</option><option value="outlet">Saída rápida</option><option value="inbound">Reposição</option></select></label>
+            <label>Tipo de jogada<select id="play-type-select" class="context-select"><option value="unknown">Não identificado</option><option value="transition">Transição</option><option value="catch-shoot">Recebe e arremessa</option><option value="pick-handler">Pick-and-roll · condutor</option><option value="pick-roll">Pick-and-roll · bloqueador</option><option value="isolation">Isolação</option><option value="post">Poste baixo</option><option value="cut">Corte</option><option value="second-chance">Segunda chance</option><option value="off-screen">Saída de bloqueio</option></select></label>
+            <label>Finalização<select id="shot-type-select" class="context-select"><option value="auto">Automática</option><option value="jump">Arremesso em suspensão</option><option value="layup">Bandeja</option><option value="dunk">Enterrada</option><option value="floater">Floater</option><option value="hook">Gancho</option><option value="tipin">Tapinha / tip-in</option></select></label>
+            <label>Pressão defensiva<select id="pressure-select" class="context-select"><option value="unknown">Não identificada</option><option value="open">Livre</option><option value="guarded">Marcado</option><option value="contested">Contestado</option><option value="double">Dobra</option></select></label>
+            <label>Dribles após o passe<select id="dribble-select" class="context-select"><option value="0">Nenhum</option><option value="1">1 drible</option><option value="2">2 dribles</option><option value="3+">3 ou mais</option></select></label>
+            <label>Origem do lance livre<select id="free-throw-reason" class="context-select"><option value="unknown">Não se aplica / não vi</option><option value="shooting-foul">Falta no ato do arremesso</option><option value="bonus">Bônus de faltas</option><option value="unsportsmanlike">Antidesportiva</option><option value="technical">Técnica</option></select></label>
+          </div>
+          <label class="assist-toggle"><input id="assist-credit" type="checkbox"> Se houver cesta, creditar assistência oficial ao último passe</label>
+          <small class="context-note">Nos lances livres, marque apenas quando o passe levou diretamente à falta no ato do arremesso e houve ao menos um lance convertido.</small>
+        </details>
+        <div class="action-section hand-section">
+          <small>Mão utilizada no arremesso</small>
+          <div class="hand-options" role="group" aria-label="Mão do arremesso">
+            <button class="active" type="button" data-hand="unknown">Não vi</button>
+            <button type="button" data-hand="right">Direita</button>
+            <button type="button" data-hand="left">Esquerda</button>
+            <button type="button" data-hand="both">Ambas</button>
+          </div>
+        </div>
+        <div class="action-section">
+          <small>Finalizações</small>
+          <div class="action-grid shots">
+            <button type="button" data-action="shot-1-made"><b>+1</b>LL certo</button>
+            <button type="button" data-action="shot-1-missed"><b>○</b>LL errado</button>
+            <button type="button" data-action="shot-2-made"><b>+2</b>2 pts certo</button>
+            <button type="button" data-action="shot-2-missed"><b>○</b>2 pts errado</button>
+            <button type="button" data-action="shot-3-made"><b>+3</b>3 pts certo</button>
+            <button type="button" data-action="shot-3-missed"><b>○</b>3 pts errado</button>
+          </div>
+        </div>
+        <div class="action-section">
+          <small>Outras ações ofensivas</small>
+          <div class="action-grid">
+            <button type="button" data-action="assist"><b>AST</b>Assistência</button>
+            <button type="button" data-action="rebound-off"><b>RO</b>Reb. ofensivo</button>
+            <button type="button" data-action="turnover"><b>TO</b>Perda</button>
+            <button type="button" data-action="foul-drawn"><b>FD</b>Falta sofrida</button>
+          </div>
+        </div>
+      </div>
+      <div id="defense-actions" hidden>
+        <details class="context-details" open>
+          <summary>Adversário e resposta defensiva</summary>
+          <div class="context-grid">
+            <label>Atleta adversário<select id="opponent-player-select" class="context-select"><option value="">Não identificado</option></select></label>
+            <label>Posição do adversário<select id="opponent-role-select" class="context-select"><option value="">Não identificada</option><option value="PG">Armador</option><option value="SG">Ala-armador</option><option value="SF">Ala</option><option value="PF">Ala-pivô</option><option value="C">Pivô</option></select></label>
+            <label>Valor do arremesso<select id="opponent-shot-value" class="context-select"><option value="2">2 pontos</option><option value="3">3 pontos</option><option value="1">Lance livre</option></select></label>
+            <label>Mão do adversário<select id="opponent-hand-select" class="context-select"><option value="unknown">Não identificada</option><option value="right">Direita</option><option value="left">Esquerda</option><option value="both">Ambas</option></select></label>
+            <label>Tipo de jogada<select id="defense-play-type" class="context-select"><option value="unknown">Não identificado</option><option value="transition">Transição</option><option value="pick-handler">Pick-and-roll · condutor</option><option value="pick-roll">Pick-and-roll · bloqueador</option><option value="isolation">Isolação</option><option value="post">Poste baixo</option><option value="cut">Corte</option><option value="off-screen">Saída de bloqueio</option><option value="second-chance">Segunda chance</option></select></label>
+            <label>Cobertura<select id="defense-scheme-select" class="context-select"><option value="man">Individual</option><option value="zone">Zona</option><option value="transition">Transição</option><option value="press">Pressão</option></select></label>
+            <label>Defesa do bloqueio<select id="screen-coverage-select" class="context-select"><option value="none">Sem bloqueio</option><option value="over">Passou por cima</option><option value="under">Passou por baixo</option><option value="switch">Troca</option><option value="drop">Drop</option><option value="hedge">Hedge</option><option value="blitz">Dobra / blitz</option></select></label>
+            <label>Defensor de ajuda<select id="help-defender-select" class="context-select"><option value="">Sem ajuda identificada</option></select></label>
+          </div>
+        </details>
+        <div class="action-section">
+          <small>Resultado da defesa</small>
+          <div class="action-grid defense-grid">
+            <button type="button" data-action="contest"><b>CON</b>Contestou</button>
+            <button type="button" data-action="forced-miss"><b>ERR</b>Forçou erro</button>
+            <button type="button" data-action="conceded-2"><b>-2</b>Sofreu cesta</button>
+            <button type="button" data-action="conceded-3"><b>-3</b>Sofreu 3 pts</button>
+            <button type="button" data-action="rebound-def"><b>RD</b>Reb. defensivo</button>
+            <button type="button" data-action="steal"><b>STL</b>Roubo</button>
+            <button type="button" data-action="block"><b>BLK</b>Toco</button>
+            <button type="button" data-action="foul"><b>PF</b>Falta</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="new-game-dialog" class="app-dialog">
+    <form method="dialog" id="new-game-form">
+      <header><div><small>Configuração rápida</small><h2 id="new-session-heading">Nova partida</h2></div><button class="icon-button" value="cancel" aria-label="Fechar">×</button></header>
+      <label>Tipo de sessão<select id="new-session-type" class="context-select"><option value="game">Jogo</option><option value="training">Treino</option></select></label>
+      <label><span id="new-opponent-label">Equipe adversária</span><input class="text-input" id="new-opponent" placeholder="Ex.: UFPE"></label>
+      <label>Local<input class="text-input" id="new-location" placeholder="Ex.: Ginásio DEFIS"></label>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel">Cancelar</button><button class="primary-button" id="confirm-new-game" value="default">Começar sessão</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="roster-dialog" class="app-dialog roster-dialog">
+    <form method="dialog">
+      <header><div><small>Escalação independente</small><h2>Elenco da partida</h2></div><button class="icon-button" value="cancel" aria-label="Fechar">×</button></header>
+      <p class="dialog-copy">Ative quem foi relacionado e informe a camisa usada nesta partida.</p>
+      <div class="add-player-row"><input id="new-player-name" class="text-input" placeholder="Nome do novo atleta"><button id="add-player-button" class="primary-button" type="button">Adicionar</button></div>
+      <div id="roster-list" class="roster-list"></div>
+      <div class="dialog-actions"><button class="primary-button" value="default">Concluir</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="opponent-roster-dialog" class="app-dialog roster-dialog">
+    <form method="dialog">
+      <header><div><small>Scout do adversário</small><h2>Elenco adversário</h2></div><button class="icon-button" value="cancel" aria-label="Fechar">×</button></header>
+      <p class="dialog-copy">Cadastre camisa, nome e posição. Mesmo que o nome seja desconhecido, use a camisa para identificar a ameaça.</p>
+      <div class="add-opponent-row"><input id="new-opponent-jersey" class="text-input" placeholder="Nº" inputmode="numeric"><input id="new-opponent-name" class="text-input" placeholder="Nome ou apelido"><select id="new-opponent-position" class="context-select"><option value="">Posição</option><option value="PG">Armador</option><option value="SG">Ala-armador</option><option value="SF">Ala</option><option value="PF">Ala-pivô</option><option value="C">Pivô</option></select><button id="add-opponent-button" class="primary-button" type="button">Adicionar</button></div>
+      <div id="opponent-roster-list" class="roster-list"></div>
+      <div class="dialog-actions"><button class="primary-button" value="default">Concluir</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js?v=12" defer></script>
+</body>
+</html>

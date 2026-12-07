@@ -1,0 +1,21 @@
+# Build & dependências
+node_modules/
+dist/
+.netlify/
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Backups reais, planilhas e dados sensíveis (LGPD)
+*.csv
+*.xlsx
+*LIVE_BACKUP*.json
+*BACKUP*.zip
+*.bak
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.vscode/

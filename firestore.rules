@@ -1,0 +1,49 @@
+rules_version = '2';
+
+// =========================================================================
+// REGRAS DE SEGURANÇA FIRESTORE (LGPD) · RURAL HOOPS UFRPE
+// Publique no Console do Firebase -> Firestore Database -> Regras
+// Recomenda-se ativar Firebase Authentication (E-mail/Senha) para a Comissão
+// =========================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isCoachingStaff() {
+      return isSignedIn() && (
+        request.auth.token.role == 'coach' ||
+        request.auth.token.email in [
+          'ricardo.ufrpe@ruralhoops.app',
+          'roberta.ufrpe@ruralhoops.app',
+          'rinaldo.ufrpe@ruralhoops.app'
+        ]
+      );
+    }
+
+    // Coleção operacional (elenco básico sem RG/CPF, treinos, chamadas, jogos e scout)
+    match /app_data/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isCoachingStaff();
+    }
+
+    // Coleção fragmentada por domínio (evita limite de 1 MB por documento)
+    match /app_data_shards/{shardId} {
+      allow read: if isSignedIn();
+      allow write: if isCoachingStaff();
+    }
+
+    // Cofre Privado LGPD (RG, CPF, ficha médica e contatos familiares de emergência)
+    // Restrito exclusivamente à Comissão Técnica autenticada
+    match /app_data_private/{docId} {
+      allow read, write: if isCoachingStaff();
+    }
+
+    // Bloqueia qualquer outra coleção por padrão
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

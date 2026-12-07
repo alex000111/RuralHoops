@@ -1,0 +1,16 @@
+{
+  "name": "ruralhoops-ufrpe",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Rural Hoops Pro UFRPE - Gestao de Treinos, Visao Computacional IA, Gemini Coach e Web Push",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^1.27.0",
+    "@netlify/blobs": "^8.2.0",
+    "@netlify/functions": "^3.1.0",
+    "web-push": "^3.6.7"
+  }
+}
